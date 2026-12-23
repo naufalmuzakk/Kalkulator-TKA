@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Nilai TKA</title>
+    <!-- Tailwind CSS untuk styling modern dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter untuk tipografi yang bersih dan mudah dibaca -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Animasi halus untuk munculnya hasil */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 min-h-screen flex items-center justify-center p-4 text-slate-800">
+
+    <!-- Kartu Utama Kalkulator -->
+    <main class="w-full max-w-md bg-white/90 backdrop-blur-md rounded-3xl shadow-xl border border-white p-6 sm:p-8">
+        <!-- Header -->
+        <header class="text-center mb-6">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-200 mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Kalkulator Nilai TKA</h1>
+            <p class="text-sm text-slate-500 mt-1">Hitung konversi skor Tes Kemampuan Akademik</p>
+        </header>
+
+        <!-- Info Rumus -->
+        <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-3.5 mb-6 text-center">
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-500 block mb-1">Rumus Perhitungan</span>
+            <p class="text-sm sm:text-base font-semibold text-indigo-900">
+                (Nilai TKA &divide; 800) &times; 100 = Perolehan Nilai
+            </p>
+        </div>
+
+        <!-- Form Input -->
+        <div class="space-y-4">
+            <div>
+                <label for="nilaiTka" class="block text-sm font-semibold text-slate-700 mb-2">
+                    Masukkan Nilai TKA
+                </label>
+                <div class="relative">
+                    <input
+                        type="number"
+                        id="nilaiTka"
+                        min="0"
+                        max="800"
+                        step="any"
+                        placeholder="Contoh: 640"
+                        class="w-full px-4 py-3.5 text-lg font-semibold bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all placeholder:font-normal placeholder:text-slate-400"
+                    >
+                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400 bg-slate-200/70 px-2 py-1 rounded-lg">
+                        Maks 800
+                    </span>
+                </div>
+                <!-- Pesan Error Inline -->
+                <p id="errorMessage" class="hidden text-xs font-medium text-rose-600 mt-2 flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                    <span></span>
+                </p>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="flex gap-3 pt-1">
+                <button
+                    id="btnHitung"
+                    class="flex-1 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold py-3.5 px-5 rounded-2xl shadow-md shadow-indigo-200 transition-all cursor-pointer"
+                >
+                    Hitung Nilai
+                </button>
+                <button
+                    id="btnReset"
+                    class="bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-600 font-semibold py-3.5 px-5 rounded-2xl transition-all cursor-pointer"
+                    title="Reset input"
+                >
+                    Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- Area Hasil Perhitungan -->
+        <section id="resultSection" class="hidden mt-6 pt-6 border-t border-slate-100 animate-fade-in">
+            <div class="bg-gradient-to-br from-indigo-600 to-blue-600 rounded-2xl p-5 text-white text-center shadow-lg shadow-indigo-200">
+                <p class="text-xs font-medium uppercase tracking-wider text-indigo-100 mb-1">Perolehan Nilai</p>
+                <div class="flex items-baseline justify-center gap-1">
+                    <span id="hasilAkhir" class="text-5xl font-extrabold tracking-tight">0</span>
+                    <span class="text-lg font-semibold text-indigo-200">/ 100</span>
+                </div>
+                <p id="detailPerhitungan" class="text-xs text-indigo-100 mt-3 bg-white/15 rounded-xl py-1.5 px-3 inline-block font-mono">
+                    0 : 800 &times; 100 = 0
+                </p>
+            </div>
+
+            <!-- Tombol Salin Hasil -->
+            <button
+                id="btnCopy"
+                class="w-full mt-3 py-2.5 px-4 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span id="copyText">Salin Hasil</span>
+            </button>
+        </section>
+    </main>
+
+    <!-- Logika JavaScript -->
+    <script>
+        // Mengambil elemen DOM yang dibutuhkan
+        const inputNilai = document.getElementById('nilaiTka');
+        const btnHitung = document.getElementById('btnHitung');
+        const btnReset = document.getElementById('btnReset');
+        const btnCopy = document.getElementById('btnCopy');
+        const copyText = document.getElementById('copyText');
+        const errorMessage = document.getElementById('errorMessage');
+        const errorSpan = errorMessage.querySelector('span');
+        const resultSection = document.getElementById('resultSection');
+        const hasilAkhir = document.getElementById('hasilAkhir');
+        const detailPerhitungan = document.getElementById('detailPerhitungan');
+
+        let nilaiTerakhir = '';
+
+        /**
+         * Menampilkan pesan error di bawah input
+         * @param {string} pesan - Teks error yang akan ditampilkan
+         */
+        function tampilkanError(pesan) {
+            errorSpan.textContent = pesan;
+            errorMessage.classList.remove('hidden');
+            resultSection.classList.add('hidden');
+            inputNilai.classList.add('border-rose-400', 'focus:ring-rose-500/20', 'focus:border-rose-500');
+        }
+
+        /**
+         * Menyembunyikan pesan error
+         */
+        function sembunyikanError() {
+            errorMessage.classList.add('hidden');
+            inputNilai.classList.remove('border-rose-400', 'focus:ring-rose-500/20', 'focus:border-rose-500');
+        }
+
+        /**
+         * Memformat angka agar rapi (menghilangkan desimal .00 jika bilangan bulat)
+         * @param {number} angka - Angka yang akan diformat
+         * @returns {string} Angka yang sudah diformat
+         */
+        function formatAngka(angka) {
+            return Number.isInteger(angka) ? angka.toString() : angka.toFixed(2).replace(/\.?0+$/, '');
+        }
+
+        /**
+         * Fungsi utama untuk menghitung nilai TKA: (nilai TKA / 800) * 100
+         */
+        function hitungTKA() {
+            sembunyikanError();
+            const rawValue = inputNilai.value.trim();
+
+            // Validasi input kosong
+            if (rawValue === '') {
+                tampilkanError('Silakan masukkan nilai TKA terlebih dahulu.');
+                return;
+            }
+
+            const nilaiTka = parseFloat(rawValue);
+
+            // Validasi input bukan angka atau negatif
+            if (isNaN(nilaiTka) || nilaiTka < 0) {
+                tampilkanError('Masukkan angka yang valid (minimal 0).');
+                return;
+            }
+
+            // Validasi nilai maksimal 800
+            if (nilaiTka > 800) {
+                tampilkanError('Nilai TKA tidak boleh melebihi 800.');
+                return;
+            }
+
+            // Perhitungan sesuai rumus: nilai TKA : 800 x 100
+            const perolehan = (nilaiTka / 800) * 100;
+            const hasilFormat = formatAngka(perolehan);
+
+            // Simpan hasil untuk fitur salin
+            nilaiTerakhir = `Nilai TKA: ${formatAngka(nilaiTka)} -> Perolehan Nilai: ${hasilFormat} (${formatAngka(nilaiTka)} : 800 x 100)`;
+
+            // Tampilkan ke layar
+            hasilAkhir.textContent = hasilFormat;
+            detailPerhitungan.innerHTML = `${formatAngka(nilaiTka)} : 800 &times; 100 = ${hasilFormat}`;
+            resultSection.classList.remove('hidden');
+        }
+
+        /**
+         * Mereset input dan hasil
+         */
+        function resetForm() {
+            inputNilai.value = '';
+            sembunyikanError();
+            resultSection.classList.add('hidden');
+            copyText.textContent = 'Salin Hasil';
+            inputNilai.focus();
+        }
+
+        /**
+         * Menyalin hasil ke clipboard menggunakan document.execCommand
+         */
+        function salinHasil() {
+            if (!nilaiTerakhir) return;
+            const textArea = document.createElement('textarea');
+            textArea.value = nilaiTerakhir;
+            textArea.style.position = 'fixed';
+            textArea.style.opacity = '0';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                copyText.textContent = 'Berhasil Disalin!';
+                setTimeout(() => {
+                    copyText.textContent = 'Salin Hasil';
+                }, 2000);
+            } catch (err) {
+                copyText.textContent = 'Gagal Menyalin';
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Event Listeners
+        btnHitung.addEventListener('click', hitungTKA);
+        btnReset.addEventListener('click', resetForm);
+        btnCopy.addEventListener('click', salinHasil);
+
+        // Tekan Enter untuk langsung menghitung
+        inputNilai.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                hitungTKA();
+            }
+        });
+    </script>
+</body>
+</html>
