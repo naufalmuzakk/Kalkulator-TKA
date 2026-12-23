@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -36,14 +37,6 @@
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Kalkulator Nilai TKA</h1>
             <p class="text-sm text-slate-500 mt-1">Hitung konversi skor Tes Kemampuan Akademik</p>
         </header>
-
-        <!-- Info Rumus -->
-        <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-3.5 mb-6 text-center">
-            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-500 block mb-1">Rumus Perhitungan</span>
-            <p class="text-sm sm:text-base font-semibold text-indigo-900">
-                (Nilai TKA &divide; 800) &times; 100 = Perolehan Nilai
-            </p>
-        </div>
 
         <!-- Form Input -->
         <div class="space-y-4">
@@ -94,14 +87,20 @@
 
         <!-- Area Hasil Perhitungan -->
         <section id="resultSection" class="hidden mt-6 pt-6 border-t border-slate-100 animate-fade-in">
-            <div class="bg-gradient-to-br from-indigo-600 to-blue-600 rounded-2xl p-5 text-white text-center shadow-lg shadow-indigo-200">
-                <p class="text-xs font-medium uppercase tracking-wider text-indigo-100 mb-1">Perolehan Nilai</p>
+            <div id="resultCard" class="bg-gradient-to-br from-indigo-600 to-blue-600 rounded-2xl p-5 text-white text-center shadow-lg shadow-indigo-200 transition-colors">
+                <p class="text-xs font-medium uppercase tracking-wider text-white/80 mb-1">Perolehan Nilai</p>
                 <div class="flex items-baseline justify-center gap-1">
                     <span id="hasilAkhir" class="text-5xl font-extrabold tracking-tight">0</span>
-                    <span class="text-lg font-semibold text-indigo-200">/ 100</span>
+                    <span class="text-lg font-semibold text-white/75">/ 100</span>
                 </div>
-                <p id="detailPerhitungan" class="text-xs text-indigo-100 mt-3 bg-white/15 rounded-xl py-1.5 px-3 inline-block font-mono">
-                    0 : 800 &times; 100 = 0
+                <!-- Badge Kategori -->
+                <div class="mt-3">
+                    <span id="kategoriBadge" class="inline-block text-xs font-bold uppercase tracking-wider bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full">
+                        Kategori
+                    </span>
+                </div>
+                <!-- Ucapan Motivasi -->
+                <p id="ucapanMotivasi" class="text-sm sm:text-base font-semibold mt-3 text-white">
                 </p>
             </div>
 
@@ -129,10 +128,45 @@
         const errorMessage = document.getElementById('errorMessage');
         const errorSpan = errorMessage.querySelector('span');
         const resultSection = document.getElementById('resultSection');
+        const resultCard = document.getElementById('resultCard');
         const hasilAkhir = document.getElementById('hasilAkhir');
-        const detailPerhitungan = document.getElementById('detailPerhitungan');
+        const kategoriBadge = document.getElementById('kategoriBadge');
+        const ucapanMotivasi = document.getElementById('ucapanMotivasi');
 
         let nilaiTerakhir = '';
+
+        /**
+         * Menentukan kategori, ucapan, dan warna kartu berdasarkan perolehan nilai
+         * @param {number} nilai - Perolehan nilai (0 - 100)
+         * @returns {object} Informasi kategori, ucapan, dan kelas warna gradient
+         */
+        function dapatkanKategori(nilai) {
+            if (nilai >= 95) {
+                return {
+                    nama: 'Istimewa',
+                    ucapan: 'Luar biasa, selamat ya!',
+                    warna: 'from-emerald-500 to-teal-600 shadow-emerald-200'
+                };
+            } else if (nilai >= 76.67) {
+                return {
+                    nama: 'Baik',
+                    ucapan: 'keren bangettt!!',
+                    warna: 'from-blue-600 to-indigo-600 shadow-blue-200'
+                };
+            } else if (nilai >= 50) {
+                return {
+                    nama: 'Memadai',
+                    ucapan: 'keren! Semangat terus belajarnya ya!',
+                    warna: 'from-amber-500 to-orange-500 shadow-amber-200'
+                };
+            } else {
+                return {
+                    nama: 'Kurang',
+                    ucapan: 'Jangan patah semangat ya!',
+                    warna: 'from-rose-500 to-red-600 shadow-rose-200'
+                };
+            }
+        }
 
         /**
          * Menampilkan pesan error di bawah input
@@ -192,13 +226,16 @@
             // Perhitungan sesuai rumus: nilai TKA : 800 x 100
             const perolehan = (nilaiTka / 800) * 100;
             const hasilFormat = formatAngka(perolehan);
+            const infoKategori = dapatkanKategori(perolehan);
 
-            // Simpan hasil untuk fitur salin
-            nilaiTerakhir = `Nilai TKA: ${formatAngka(nilaiTka)} -> Perolehan Nilai: ${hasilFormat} (${formatAngka(nilaiTka)} : 800 x 100)`;
+            // Simpan hasil untuk fitur salin (tanpa menampilkan rumus)
+            nilaiTerakhir = `Perolehan Nilai TKA: ${hasilFormat} (${infoKategori.nama}) - ${infoKategori.ucapan}`;
 
             // Tampilkan ke layar
             hasilAkhir.textContent = hasilFormat;
-            detailPerhitungan.innerHTML = `${formatAngka(nilaiTka)} : 800 &times; 100 = ${hasilFormat}`;
+            kategoriBadge.textContent = infoKategori.nama;
+            ucapanMotivasi.textContent = infoKategori.ucapan;
+            resultCard.className = `bg-gradient-to-br ${infoKategori.warna} rounded-2xl p-5 text-white text-center shadow-lg transition-colors`;
             resultSection.classList.remove('hidden');
         }
 
@@ -250,3 +287,4 @@
     </script>
 </body>
 </html>
+```
